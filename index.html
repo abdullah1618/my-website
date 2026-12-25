@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REST Architecture - 20 Random MCQs (GET, POST, PUT, DELETE)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    header h1 { font-size: 1.4rem; }
+    header p { font-size: 0.9rem; color: #cbd5e1; margin-top: 4px; }
+
+    .container { max-width: 1050px; margin: 20px auto; padding: 0 16px 40px; }
+
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px 16px; border: none; border-radius: 8px;
+      background: #e2e8f0; color: #0f172a; font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: #1d4ed8; color: #fff; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card {
+      background: #fff; border: 1px solid #e2e8f0;
+      border-radius: 12px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 5px;
+      font-size: 0.72rem; font-weight: 700; font-family: monospace;
+    }
+    .GET { background: #dbeafe; color: #1e40af; }
+    .POST { background: #dcfce7; color: #166534; }
+    .PUT { background: #fef3c7; color: #92400e; }
+    .DELETE { background: #fee2e2; color: #991b1b; }
+
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 7px;
+      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-warning { background: #f59e0b; color: #fff; }
+    .btn-danger  { background: #dc2626; color: #fff; }
+    .btn-outline { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #fff; border: 1px solid #e2e8f0;
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .stat-box small { color: #64748b; font-weight: 600; text-transform: uppercase; font-size: 0.72rem; }
+    .stat-box div { font-size: 1.4rem; font-weight: 700; margin-top: 2px; }
+
+    .mcq-card {
+      border: 1px solid #e2e8f0; border-radius: 10px;
+      padding: 14px; margin-bottom: 12px; background: #fff;
+    }
+    .mcq-card.correct { border-color: #22c55e; background: #f0fdf4; }
+    .mcq-card.wrong { border-color: #ef4444; background: #fef2f2; }
+    .mcq-q { font-weight: 600; margin-bottom: 10px; }
+
+    .options {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+    .opt-btn {
+      text-align: left; padding: 9px 12px; border: 1px solid #cbd5e1;
+      border-radius: 8px; background: #fff; cursor: pointer; font-size: 0.9rem;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: #2563eb; background: #eff6ff; }
+    .opt-btn.right { background: #dcfce7; border-color: #16a34a; font-weight: 600; }
+    .opt-btn.miss { background: #fee2e2; border-color: #dc2626; font-weight: 600; }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1;
+      border-radius: 7px; font-size: 0.9rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #f8fafc; color: #475569; font-size: 0.78rem; text-transform: uppercase; }
+    .table-wrap { overflow-x: auto; }
+
+    .log-item {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 10px; margin-bottom: 10px; font-family: monospace; font-size: 0.8rem;
+    }
+    .log-item pre {
+      background: #0f172a; color: #e2e8f0; padding: 8px;
+      border-radius: 6px; margin-top: 6px; overflow-x: auto;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; padding: 20px;
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    }
+
+    .msg {
+      position: fixed; bottom: 16px; right: 16px;
+      background: #0f172a; color: #fff; padding: 10px 14px;
+      border-radius: 8px; font-size: 0.85rem; display: none;
+    }
+    .msg.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>REST Architecture - Random 20+ MCQs App</h1>
+    <p>HTML + CSS + JavaScript | GET • POST (Add) • PUT (Update) • DELETE</p>
+  </header>
+
+  <main class="container">
+    <!-- Top Stats -->
+    <div class="stats">
+      <div class="stat-box"><small>Total MCQs</small><div id="statTotal">0</div></div>
+      <div class="stat-box"><small>Answered</small><div id="statAnswered">0</div></div>
+      <div class="stat-box"><small>Score</small><div id="statScore">0 / 0</div></div>
+      <div class="stat-box"><small>API Logs</small><div id="statLogs">0</div></div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('quiz', this)">Quiz Mode (20 MCQs)</button>
+      <button class="tab-btn" onclick="showTab('crud', this)">Manage MCQs (POST/PUT/DELETE)</button>
+      <button class="tab-btn" onclick="showTab('logs', this)">REST API Logs</button>
+    </div>
+
+    <!-- TAB 1: QUIZ -->
+    <section id="quiz" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2>Random Quiz <span class="badge GET">GET</span> <code>/api/mcqs?shuffle=true</code></h2>
+          <div>
+            <button class="btn btn-outline" onclick="loadQuiz(true)">Shuffle Random</button>
+            <button class="btn btn-primary" onclick="loadQuiz(false)">Restart Quiz</button>
+          </div>
+        </div>
+        <div id="quizList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CRUD (POST, PUT, DELETE) -->
+    <section id="crud" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Add New MCQ <span class="badge POST">POST</span> <code>/api/mcqs</code></h2>
+        </div>
+        <form id="addForm">
+          <div class="form-grid">
+            <div class="full">
+              <label>Question</label>
+              <input id="aQ" required placeholder="Type your question..." />
+            </div>
+            <div><label>Option A</label><input id="a0" required placeholder="Option A" /></div>
+            <div><label>Option B</label><input id="a1" required placeholder="Option B" /></div>
+            <div><label>Option C</label><input id="a2" required placeholder="Option C" /></div>
+            <div><label>Option D</label><input id="a3" required placeholder="Option D" /></div>
+            <div>
+              <label>Correct Option</label>
+              <select id="aAns">
+                <option value="0">Option A</option>
+                <option value="1">Option B</option>
+                <option value="2">Option C</option>
+                <option value="3">Option D</option>
+              </select>
+            </div>
+            <div>
+              <label>Category</label>
+              <select id="aCat">
+                <option>REST API</option>
+                <option>HTTP</option>
+                <option>HTML/CSS</option>
+                <option>JavaScript</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success">POST • Add MCQ</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>All MCQs Database <span class="badge GET">GET</span> <span class="badge PUT">PUT</span> <span class="badge DELETE">DELETE</span></h2>
+          <button class="btn btn-outline btn-sm" onclick="restoreDefaults()">Reset Default 20</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Question</th>
+                <th>Category</th>
+                <th>Answer</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crudBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REST API LOGS -->
+    <section id="logs" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Live REST API Request Log</h2>
+          <button class="btn btn-outline btn-sm" onclick="clearLogs()">Clear Logs</button>
+        </div>
+        <div id="logList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EDIT MODAL (PUT) -->
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <h3 style="margin-bottom:12px;">Edit MCQ <span class="badge PUT">PUT</span></h3>
+      <form id="editForm">
+        <input type="hidden" id="eId" />
+        <div class="form-grid">
+          <div class="full"><label>Question</label><input id="eQ" required /></div>
+          <div><label>Option A</label><input id="e0" required /></div>
+          <div><label>Option B</label><input id="e1" required /></div>
+          <div><label>Option C</label><input id="e2" required /></div>
+          <div><label>Option D</label><input id="e3" required /></div>
+          <div>
+            <label>Correct Option</label>
+            <select id="eAns">
+              <option value="0">Option A</option>
+              <option value="1">Option B</option>
+              <option value="2">Option C</option>
+              <option value="3">Option D</option>
+            </select>
+          </div>
+          <div>
+            <label>Category</label>
+            <select id="eCat">
+              <option>REST API</option>
+              <option>HTTP</option>
+              <option>HTML/CSS</option>
+              <option>JavaScript</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-warning">PUT • Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="msg" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFAULT 20 MCQs DATABASE
+    // =========================================================================
+    const DEFAULT_MCQS = [
+      { id: 1,  category: "REST API",   q: "What does REST stand for?", options: ["Representational State Transfer", "Remote Server Tool", "Rapid State Tech", "Relational Sync Transfer"], ans: 0 },
+      { id: 2,  category: "HTTP",       q: "Which HTTP method is used to CREATE a new resource?", options: ["GET", "POST", "DELETE", "HEAD"], ans: 1 },
+      { id: 3,  category: "HTTP",       q: "Which HTTP method is used to UPDATE an existing resource completely?", options: ["GET", "PUT", "OPTIONS", "TRACE"], ans: 1 },
+      { id: 4,  category: "HTTP",       q: "Which HTTP method deletes a resource from the server?", options: ["DROP", "REMOVE", "DELETE", "CLEAR"], ans: 2 },
+      { id: 5,  category: "HTTP",       q: "Which HTTP method is used to READ/retrieve data?", options: ["GET", "POST", "PUT", "DELETE"], ans: 0 },
+      { id: 6,  category: "HTTP",       q: "Which status code means a resource was successfully created?", options: ["200 OK", "201 Created", "301 Moved", "404 Not Found"], ans: 1 },
+      { id: 7,  category: "HTTP",       q: "What does HTTP status code 404 indicate?", options: ["Server Error", "Unauthorized", "Resource Not Found", "Created"], ans: 2 },
+      { id: 8,  category: "REST API",   q: "Which data format is most commonly used in REST APIs?", options: ["CSV", "JSON", "BMP", "INI"], ans: 1 },
+      { id: 9,  category: "REST API",   q: "Which REST constraint means the server stores no client session state?", options: ["Statelessness", "Caching", "Sharding", "Encryption"], ans: 0 },
+      { id: 10, category: "HTTP",       q: "Which status code means Internal Server Error?", options: ["400", "403", "404", "500"], ans: 3 },
+      { id: 11, category: "REST API",   q: "Which HTTP method is used for a partial update of a resource?", options: ["PATCH", "GET", "HEAD", "CONNECT"], ans: 0 },
+      { id: 12, category: "HTTP",       q: "Which header tells the server the body contains JSON data?", options: ["Content-Type: application/json", "Accept-Language: en", "Host: localhost", "Cache-Control: no-cache"], ans: 0 },
+      { id: 13, category: "HTML/CSS",   q: "Which HTML tag is used to write or link JavaScript?", options: ["<style>", "<script>", "<js>", "<link>"], ans: 1 },
+      { id: 14, category: "HTML/CSS",   q: "Which CSS property adds space INSIDE an element's border?", options: ["margin", "padding", "gap", "outline"], ans: 1 },
+      { id: 15, category: "HTML/CSS",   q: "Which CSS layout is designed for 2D rows and columns?", options: ["float", "CSS Grid", "inline", "position"], ans: 1 },
+      { id: 16, category: "HTML/CSS",   q: "Which HTML attribute uniquely identifies an element?", options: ["class", "id", "name", "type"], ans: 1 },
+      { id: 17, category: "JavaScript", q: "Which JS function is used to call REST APIs?", options: ["fetch()", "print()", "parse()", "open()"], ans: 0 },
+      { id: 18, category: "JavaScript", q: "Which method converts a JS object into a JSON string?", options: ["JSON.parse()", "JSON.stringify()", "Object.toJSON()", "String.json()"], ans: 1 },
+      { id: 19, category: "JavaScript", q: "Which method converts a JSON string into a JS object?", options: ["JSON.stringify()", "JSON.parse()", "Array.from()", "Object.keys()"], ans: 1 },
+      { id: 20, category: "REST API",   q: "What does CRUD stand for?", options: ["Create, Read, Update, Delete", "Copy, Run, Undo, Deploy", "Connect, Route, Use, Debug", "Compile, Read, Upload, Drop"], ans: 0 }
+    ];
+
+    // =========================================================================
+    // 2. REST ARCHITECTURE SERVICE (GET, POST, PUT, DELETE)
+    // =========================================================================
+    const STORE_KEY = "vs_rest_mcqs_v1";
+    let apiLogs = [];
+
+    function readDB() {
+      try {
+        const saved = localStorage.getItem(STORE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_MCQS));
+    }
+
+    function saveDB(data) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    let db = readDB();
+
+    function logRequest(method, url, status, body) {
+      apiLogs.unshift({
+        method, url, status,
+        time: new Date().toLocaleTimeString(),
+        body
+      });
+      if (apiLogs.length > 30) apiLogs.pop();
+    }
+
+    const RestAPI = {
+      // GET /api/mcqs
+      GET(shuffle = false) {
+        let items = JSON.parse(JSON.stringify(db));
+        if (shuffle) {
+          for (let i = items.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [items[i], items[j]] = [items[j], items[i]];
+          }
+        }
+        logRequest("GET", shuffle ? "/api/mcqs?shuffle=true" : "/api/mcqs", "200 OK", { count: items.length });
+        return { status: 200, data: items };
+      },
+
+      // POST /api/mcqs (ADD)
+      POST(newMcq) {
+        const nextId = db.length ? Math.max(...db.map(x => x.id)) + 1 : 1;
+        const item = { id: nextId, ...newMcq };
+        db.push(item);
+        saveDB(db);
+        logRequest("POST", "/api/mcqs", "201 Created", item);
+        return { status: 201, data: item };
+      },
+
+      // PUT /api/mcqs/:id (UPDATE)
+      PUT(id, updatedMcq) {
+        const idx = db.findIndex(x => x.id === Number(id));
+        if (idx === -1) {
+          logRequest("PUT", `/api/mcqs/${id}`, "404 Not Found", { error: "Not found" });
+          return { status: 404 };
+        }
+        db[idx] = { id: Number(id), ...updatedMcq };
+        saveDB(db);
+        logRequest("PUT", `/api/mcqs/${id}`, "200 OK", db[idx]);
+        return { status: 200, data: db[idx] };
+      },
+
+      // DELETE /api/mcqs/:id
+      DELETE(id) {
+        const idx = db.findIndex(x => x.id === Number(id));
+        if (idx === -1) {
+          logRequest("DELETE", `/api/mcqs/${id}`, "404 Not Found", { error: "Not found" });
+          return { status: 404 };
+        }
+        const [removed] = db.splice(idx, 1);
+        saveDB(db);
+        logRequest("DELETE", `/api/mcqs/${id}`, "200 OK", { deletedId: removed.id });
+        return { status: 200, data: removed };
+      }
+    };
+
+    // =========================================================================
+    // 3. UI & QUIZ LOGIC
+    // =========================================================================
+    const letters = ["A", "B", "C", "D"];
+    let quizItems = [];
+    let userAnswers = {};
+
+    function toast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function showTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "crud") renderTable();
+      if (id === "logs") renderLogs();
+    }
+
+    function updateStats() {
+      const answered = Object.keys(userAnswers).length;
+      let score = 0;
+      quizItems.forEach(m => { if (userAnswers[m.id] === m.ans) score++; });
+
+      document.getElementById("statTotal").textContent = db.length;
+      document.getElementById("statAnswered").textContent = answered;
+      document.getElementById("statScore").textContent = `${score} / ${quizItems.length}`;
+      document.getElementById("statLogs").textContent = apiLogs.length;
+    }
+
+    function loadQuiz(shuffle = true) {
+      const res = RestAPI.GET(shuffle);
+      quizItems = res.data;
+      userAnswers = {};
+      renderQuiz();
+      renderLogs();
+      updateStats();
+    }
+
+    function answerMcq(id, optIdx) {
+      if (userAnswers.hasOwnProperty(id)) return;
+      userAnswers[id] = optIdx;
+      renderQuiz();
+      updateStats();
+    }
+
+    function renderQuiz() {
+      const list = document.getElementById("quizList");
+      list.innerHTML = quizItems.map((m, i) => {
+        const done = userAnswers.hasOwnProperty(m.id);
+        const chosen = userAnswers[m.id];
+        const cardCls = done ? (chosen === m.ans ? "mcq-card correct" : "mcq-card wrong") : "mcq-card";
+
+        return `
+          <div class="${cardCls}">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.78rem;color:#64748b;">
+              <strong>Q${i + 1} (ID #${m.id})</strong>
+              <span>${m.category}</span>
+            </div>
+            <div class="mcq-q">${m.q}</div>
+            <div class="options">
+              ${m.options.map((opt, idx) => {
+                let cls = "opt-btn";
+                if (done) {
+                  if (idx === m.ans) cls += " right";
+                  else if (idx === chosen) cls += " miss";
+                }
+                return `<button class="${cls}" ${done ? "disabled" : ""} onclick="answerMcq(${m.id}, ${idx})"><strong>${letters[idx]}.</strong> ${opt}</button>`;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      const body = document.getElementById("crudBody");
+      body.innerHTML = db.map(m => `
+        <tr>
+          <td><strong>#${m.id}</strong></td>
+          <td>${m.q}</td>
+          <td>${m.category}</td>
+          <td><strong>${letters[m.ans]}.</strong> ${m.options[m.ans]}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-warning btn-sm" onclick="openEdit(${m.id})">PUT / Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteMcq(${m.id})">DELETE</button>
+          </td>
+        </tr>
+      `).join("");
+      updateStats();
+    }
+
+    function renderLogs() {
+      const el = document.getElementById("logList");
+      if (!apiLogs.length) {
+        el.innerHTML = "<p style='color:#64748b;'>No API requests yet.</p>";
+        return;
+      }
+      el.innerHTML = apiLogs.map(l => `
+        <div class="log-item">
+          <span class="badge ${l.method}">${l.method}</span>
+          <strong>${l.url}</strong> → <span>${l.status}</span>
+          <span style="float:right;color:#64748b;">${l.time}</span>
+          <pre>${JSON.stringify(l.body, null, 2)}</pre>
+        </div>
+      `).join("");
+    }
+
+    // POST Handler (Add MCQ)
+    document.getElementById("addForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const res = RestAPI.POST({
+        q: document.getElementById("aQ").value.trim(),
+        options: [
+          document.getElementById("a0").value.trim(),
+          document.getElementById("a1").value.trim(),
+          document.getElementById("a2").value.trim(),
+          document.getElementById("a3").value.trim()
+        ],
+        ans: Number(document.getElementById("aAns").value),
+        category: document.getElementById("aCat").value
+      });
+      e.target.reset();
+      quizItems.push(res.data);
+      renderTable();
+      renderQuiz();
+      renderLogs();
+      toast(`POST 201 Created: MCQ #${res.data.id} added!`);
+    });
+
+    // PUT Modal Handlers (Update MCQ)
+    function openEdit(id) {
+      const m = db.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById("eId").value = m.id;
+      document.getElementById("eQ").value = m.q;
+      document.getElementById("e0").value = m.options[0];
+      document.getElementById("e1").value = m.options[1];
+      document.getElementById("e2").value = m.options[2];
+      document.getElementById("e3").value = m.options[3];
+      document.getElementById("eAns").value = m.ans;
+      document.getElementById("eCat").value = m.category;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("editModal").classList.remove("open");
+    }
+
+    document.getElementById("editForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = Number(document.getElementById("eId").value);
+      const res = RestAPI.PUT(id, {
+        q: document.getElementById("eQ").value.trim(),
+        options: [
+          document.getElementById("e0").value.trim(),
+          document.getElementById("e1").value.trim(),
+          document.getElementById("e2").value.trim(),
+          document.getElementById("e3").value.trim()
+        ],
+        ans: Number(document.getElementById("eAns").value),
+        category: document.getElementById("eCat").value
+      });
+      closeModal();
+      const qi = quizItems.findIndex(x => x.id === id);
+      if (qi !== -1) quizItems[qi] = res.data;
+      renderTable();
+      renderQuiz();
+      renderLogs();
+      toast(`PUT 200 OK: MCQ #${id} updated!`);
+    });
+
+    // DELETE Handler
+    function deleteMcq(id) {
+      RestAPI.DELETE(id);
+      quizItems = quizItems.filter(x => x.id !== id);
+      delete userAnswers[id];
+      renderTable();
+      renderQuiz();
+      renderLogs();
+      toast(`DELETE 200 OK: MCQ #${id} deleted!`);
+    }
+
+    function restoreDefaults() {
+      db = JSON.parse(JSON.stringify(DEFAULT_MCQS));
+      saveDB(db);
+      loadQuiz(true);
+      renderTable();
+      toast("Default 20 MCQs restored!");
+    }
+
+    function clearLogs() {
+      apiLogs = [];
+      renderLogs();
+      updateStats();
+    }
+
+    // Start app with GET /api/mcqs?shuffle=true
+    loadQuiz(true);
+  </script>
+</body>
+</html>
